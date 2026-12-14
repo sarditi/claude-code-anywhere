@@ -57,10 +57,11 @@ Docs: [headless](https://code.claude.com/docs/en/headless.md) ·
 ```
 
 - **WS↔PTY bridge** (`server/`): binds `127.0.0.1` only; serves the built client and a
-  `/ws` WebSocket; spawns `tmux new-session -A -s claude claude` in a PTY; relays
-  input/output/resize. On disconnect it detaches (the tmux session + harness keep
-  running). Strips `ANTHROPIC_API_KEY` from the harness env to force subscription auth.
-  Optional Cloudflare Access JWT verification per connection (defense in depth).
+  `/ws` WebSocket; spawns the harness via a **per-OS strategy** (`server/harness/` —
+  `unix.js` runs `tmux new-session -A -s claude claude` on macOS/Linux; `windows.js` is a
+  stub for contributors) in a PTY; relays input/output/resize. On disconnect it detaches
+  (the session + harness keep running). Strips `ANTHROPIC_API_KEY` from the harness env to
+  force subscription auth. Optional Cloudflare Access JWT verification per connection.
 - **Client** (`client/`): Vite + React + xterm.js PWA. Terminal + a voice **compose bar**
   (dictate with the on-device OS keyboard mic, then Send), a scrollable **key bar**
   (Esc/Tab/arrows/^C/…), and editable **macro** buttons. Auto-reconnects.
@@ -84,7 +85,7 @@ Defense in depth: (1) outbound-only tunnel; (2) bridge on loopback only; (3) Acc
 ### Avoid the public-hostname / browser-SSH path
 A public-hostname ingress behind Access would make Cloudflare **TLS-terminate** at the
 edge and see session content. Use the **WARP private-network** path instead, where it does
-not. (See `deploy/cloudflared/README.md`.)
+not. (See `platforms/macos/deploy/cloudflared/README.md`.)
 
 ## 5. Device lock — honest ceiling on mobile
 
@@ -99,13 +100,14 @@ So the realistic lock is **account-bound**: restrict *enrollment* to your single
 MDM to push a Device UUID. Ceiling = "my one enrolled identity," not hardware-attested.
 (~85% confidence; source: Cloudflare posture-check platform tables.)
 
-## 6. Setup (summary — details in `deploy/`)
+## 6. Setup (summary — macOS; details in `platforms/macos/`)
 
 1. `brew install tmux`; `npm install` + `npm run build` in `client/`; `npm install` in `server/`.
-2. Confirm subscription auth: `scripts/start-harness.sh` → `tmux attach -t claude` → the
-   harness should respond with no billing error. If it errors, run `claude login`.
-3. `cloudflared` tunnel + private-network route + WARP + Access — `deploy/cloudflared/README.md`.
-4. Install launchd agents (bridge + caffeinate) — `deploy/launchd/README.md`.
+   (or just `bash platforms/macos/setup.sh`)
+2. Confirm subscription auth: `platforms/macos/scripts/start-harness.sh` → `tmux attach -t
+   claude` → the harness should respond with no billing error. If it errors, run `claude login`.
+3. `cloudflared` tunnel + private-network route + WARP + Access — `platforms/macos/deploy/cloudflared/README.md`.
+4. Install launchd agents (bridge + caffeinate) — `platforms/macos/deploy/launchd/README.md`.
 5. On the phone: install WARP (enroll in your org) + open the PWA; dictate and Send.
 
 ## 7. Open items / future
@@ -116,3 +118,18 @@ MDM to push a Device UUID. Ceiling = "my one enrolled identity," not hardware-at
 - **Richer UI**: only possible via headless/structured output = API key; revisit only if
   the subscription-via-`setup-token` path is verified and ToS-cleared.
 - **Notifications** (task-done push) would need a native wrapper — deferred.
+
+## 8. Repo layout & platform split
+
+Shared/cross-platform at the root: `client/` (PWA), `server/` (bridge core + protocol),
+`docs/`. OS-specific lives under `platforms/`:
+
+- `platforms/macos/` — `setup.sh`, `scripts/start-harness.sh`, `deploy/launchd/`,
+  `deploy/cloudflared/`. **Complete.**
+- `platforms/windows/` — parallel structure, **stubs open for contribution**. The only
+  shared-code touch point is `server/harness/windows.js` (implement `spawnHarness()`
+  returning a node-pty `IPty`); everything else stays under `platforms/windows/**`. See
+  that folder's `README.md`.
+
+The server picks the harness strategy at runtime by `process.platform`
+(`server/harness/index.js`).

@@ -4,9 +4,9 @@ Talk to your **always-on desktop Claude Code harness** from your phone or tablet
 mobile-friendly terminal UI that bridges the *real interactive* harness over a
 zero-inbound Cloudflare tunnel.
 
-- **Subscription only, no API key.** The UI drives the real interactive `claude`
-  (in `tmux`), which uses your subscription login. Headless/SDK mode was ruled out
-  because it bills the API — see [`docs/design.md`](docs/design.md).
+- **Subscription only, no API key.** The UI drives the real interactive `claude`, which
+  uses your subscription login. Headless/SDK mode was ruled out because it bills the API —
+  see [`docs/design.md`](docs/design.md).
 - **Zero inbound exposure.** The desktop opens no ports to the internet; `cloudflared`
   dials out only.
 - **End-to-end content.** Over the WARP private-network path, Cloudflare carries
@@ -26,31 +26,45 @@ zero-inbound Cloudflare tunnel.
 
 ## Layout
 
+**Shared (cross-platform):**
+
 | Path | What |
 |------|------|
 | `docs/design.md` | Full architecture, the verified auth finding, security model, confidence levels |
-| `server/` | Node WebSocket↔PTY bridge that attaches the phone to the real harness |
+| `server/` | Node WebSocket↔PTY bridge (core + protocol); per-OS harness strategy in `server/harness/` |
 | `client/` | React + xterm.js mobile PWA (terminal, voice compose bar, key/macro bars) |
-| `deploy/cloudflared/` | Tunnel + Zero Trust Access + WARP setup (the secure private-network path) |
-| `deploy/launchd/` | macOS auto-start agents: the bridge + `caffeinate` |
-| `scripts/` | `start-harness.sh` — prime the `tmux` harness session |
 
-## Quickstart (local, before Cloudflare)
+**Per-OS (`platforms/`):**
+
+| Path | What |
+|------|------|
+| `platforms/macos/` | **Complete** — `setup.sh`, `scripts/start-harness.sh`, `deploy/launchd/`, `deploy/cloudflared/` |
+| `platforms/windows/` | **Stubs, open for contribution** — parallel structure; see its `README.md` |
+
+The server selects its harness strategy at runtime by `process.platform`
+(`server/harness/`: `unix.js` = tmux; `windows.js` = stub).
+
+## Quickstart (macOS, local — before Cloudflare)
 
 ```bash
-# 1. deps
-brew install tmux                 # tmux is required and not yet installed
-cd server && npm install && cd ..
-cd client && npm install && npm run build && cd ..
-
-# 2. run the bridge (serves the built client + /ws)
-node server/server.js
-#   open http://127.0.0.1:7771 in a desktop browser to smoke-test the terminal
+bash platforms/macos/setup.sh     # tmux + deps + client build + optional always-on
+# or manually:
+#   brew install tmux
+#   cd server && npm install && cd ..
+#   cd client && npm install && npm run build && cd ..
+node server/server.js             # serves the built client + /ws on 127.0.0.1:7771
 ```
 
-Then follow [`deploy/cloudflared/README.md`](deploy/cloudflared/README.md) to expose it
-securely to your phone, and [`deploy/launchd/README.md`](deploy/launchd/README.md) to make
+Then follow [`platforms/macos/deploy/cloudflared/README.md`](platforms/macos/deploy/cloudflared/README.md)
+to expose it securely to your phone, and
+[`platforms/macos/deploy/launchd/README.md`](platforms/macos/deploy/launchd/README.md) to make
 it always-on.
 
-> Status: **v0 scaffold.** Everything runs locally; the Cloudflare/WARP steps are
-> documented and scripted but must be completed in your Cloudflare account.
+## Windows
+
+Not implemented yet — the shared core is cross-platform, so Windows needs only the
+OS-specific pieces (harness persistence, auto-start, keep-awake, PowerShell scripts). If
+you'd like to build it, see [`platforms/windows/README.md`](platforms/windows/README.md).
+
+> Status: **v0 scaffold.** macOS runs locally; the Cloudflare/WARP steps are documented and
+> scripted but must be completed in your Cloudflare account.

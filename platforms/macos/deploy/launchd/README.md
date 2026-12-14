@@ -10,12 +10,12 @@ resolve at runtime — no username or Node version is hardcoded. (launchd does n
 `~`/`$HOME` in its own path keys, which is why the wrapper exists.)
 
 > `cloudflared` is installed separately as a service — see
-> `deploy/cloudflared/README.md` (`sudo cloudflared service install`).
+> `platforms/macos/deploy/cloudflared/README.md` (`sudo cloudflared service install`).
 
 ## Install
 
 ```bash
-cp deploy/launchd/cca.*.plist ~/Library/LaunchAgents/
+cp platforms/macos/deploy/launchd/cca.*.plist ~/Library/LaunchAgents/
 launchctl load -w ~/Library/LaunchAgents/cca.caffeinate.plist
 launchctl load -w ~/Library/LaunchAgents/cca.server.plist
 ```

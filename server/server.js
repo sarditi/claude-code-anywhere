@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import url from 'node:url';
 import { WebSocketServer } from 'ws';
-import pty from 'node-pty';
+import { spawnHarness, sessionLabel } from './harness/index.js';
 import { verifyAccessJwt } from './access.js';
 
 const __dirname = path.dirname(url.fileURLToPath(import.meta.url));
@@ -27,7 +27,7 @@ try {
 const HOST = process.env.CCA_HOST || '127.0.0.1';
 const PORT = parseInt(process.env.CCA_PORT || '7771', 10);
 const CLIENT_DIR = path.resolve(__dirname, '../client/dist');
-const TMUX_SESSION = process.env.CCA_TMUX_SESSION || 'claude';
+const SESSION = process.env.CCA_SESSION || process.env.CCA_TMUX_SESSION || 'claude';
 const STRIP_ENV = (process.env.CCA_STRIP_ENV ?? 'ANTHROPIC_API_KEY')
   .split(',').map((s) => s.trim()).filter(Boolean);
 
@@ -75,9 +75,7 @@ wss.on('connection', (ws) => {
   for (const k of STRIP_ENV) delete env[k];        // force subscription auth
   env.TERM = 'xterm-256color';
 
-  const term = pty.spawn('tmux', ['new-session', '-A', '-s', TMUX_SESSION, 'claude'], {
-    name: 'xterm-256color', cols: 80, rows: 24, cwd: process.env.HOME, env,
-  });
+  const term = spawnHarness({ cols: 80, rows: 24, env, session: SESSION });
 
   term.onData((d) => { try { ws.send(JSON.stringify({ t: 'o', d })); } catch { /* closed */ } });
   term.onExit(() => { try { ws.send(JSON.stringify({ t: 'exit' })); ws.close(); } catch { /* */ } });
@@ -89,11 +87,11 @@ wss.on('connection', (ws) => {
   });
   ws.on('close', () => { try { term.kill(); } catch { /* */ } });  // detach; session survives
 
-  ws.send(JSON.stringify({ t: 'o', d: `\r\n\x1b[2m[claude-code-anywhere] attached to tmux "${TMUX_SESSION}"\x1b[0m\r\n` }));
+  ws.send(JSON.stringify({ t: 'o', d: `\r\n\x1b[2m[claude-code-anywhere] attached to ${sessionLabel(SESSION)}\x1b[0m\r\n` }));
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`[cca] listening on http://${HOST}:${PORT}  (ws /ws, tmux "${TMUX_SESSION}")`);
+  console.log(`[cca] listening on http://${HOST}:${PORT}  (ws /ws, ${sessionLabel(SESSION)})`);
   if (STRIP_ENV.length) console.log(`[cca] stripping ${STRIP_ENV.join(', ')} from harness env (subscription auth)`);
   if (!process.env.CF_ACCESS_AUD) console.log('[cca] Access-JWT check OFF — relying on tunnel + Access gate (set CF_ACCESS_* to enable)');
 });
