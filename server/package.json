@@ -5,7 +5,8 @@
   "type": "module",
   "description": "WebSocket <-> PTY bridge attaching a phone to the real interactive Claude Code harness",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "postinstall": "chmod +x node_modules/node-pty/prebuilds/darwin-*/spawn-helper 2>/dev/null || true"
   },
   "dependencies": {
     "jose": "^5.9.6",

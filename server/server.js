@@ -75,7 +75,18 @@ wss.on('connection', (ws) => {
   for (const k of STRIP_ENV) delete env[k];        // force subscription auth
   env.TERM = 'xterm-256color';
 
-  const term = spawnHarness({ cols: 80, rows: 24, env, session: SESSION });
+  let term;
+  try {
+    term = spawnHarness({ cols: 80, rows: 24, env, session: SESSION });
+  } catch (e) {
+    console.error('[cca] failed to spawn harness:', e.message);
+    try {
+      ws.send(JSON.stringify({ t: 'o', d: `\r\n\x1b[31m[claude-code-anywhere] failed to start harness: ${e.message}\x1b[0m\r\n` }));
+      ws.send(JSON.stringify({ t: 'exit' }));
+    } catch { /* already closed */ }
+    ws.close();
+    return;
+  }
 
   term.onData((d) => { try { ws.send(JSON.stringify({ t: 'o', d })); } catch { /* closed */ } });
   term.onExit(() => { try { ws.send(JSON.stringify({ t: 'exit' })); ws.close(); } catch { /* */ } });
