@@ -1,0 +1,101 @@
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+body {
+  background: #0b0e14;
+  color: #c9d1d9;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  overscroll-behavior: none;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.bar {
+  display: flex;
+  gap: 6px;
+  padding: 6px 8px;
+  align-items: center;
+}
+
+.status {
+  background: #0d1117;
+  border-bottom: 1px solid #1f2630;
+  font-size: 13px;
+  gap: 8px;
+  padding-top: calc(6px + env(safe-area-inset-top));
+}
+.status .muted { margin-left: auto; color: #7d8590; font-size: 12px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #7d8590; }
+.dot.connected { background: #3fb950; }
+.dot.connecting { background: #d29922; }
+.dot.disconnected { background: #f85149; }
+
+.term {
+  flex: 1;
+  min-height: 0;
+  padding: 4px 6px;
+  overflow: hidden;
+}
+
+.keybar, .macrobar {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  background: #0d1117;
+  border-top: 1px solid #1f2630;
+  scrollbar-width: none;
+}
+.keybar::-webkit-scrollbar, .macrobar::-webkit-scrollbar { display: none; }
+
+.key, .macro {
+  flex: 0 0 auto;
+  background: #21262d;
+  color: #c9d1d9;
+  border: 1px solid #30363d;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 14px;
+  min-width: 44px;
+  min-height: 40px;
+}
+.key:active, .macro:active, .send:active { background: #30363d; }
+.macro { color: #58a6ff; }
+
+.compose {
+  background: #0d1117;
+  border-top: 1px solid #1f2630;
+  gap: 8px;
+  padding-bottom: calc(6px + env(safe-area-inset-bottom));
+  align-items: flex-end;
+}
+.compose-input {
+  flex: 1;
+  resize: none;
+  background: #161b22;
+  color: #e6edf3;
+  border: 1px solid #30363d;
+  border-radius: 10px;
+  padding: 11px 12px;
+  font-size: 16px; /* 16px avoids iOS zoom-on-focus */
+  line-height: 1.3;
+  max-height: 120px;
+}
+.send {
+  background: #238636;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 0 16px;
+  font-size: 15px;
+  min-height: 44px;
+}
+.send.ghost {
+  background: #21262d;
+  color: #c9d1d9;
+  border: 1px solid #30363d;
+  padding: 0 13px;
+  font-size: 18px;
+}

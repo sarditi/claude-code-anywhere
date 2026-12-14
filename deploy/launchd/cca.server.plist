@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>cca.server</string>
+
+  <!-- Run via a login shell so $HOME and your node-on-PATH resolve at runtime with no
+       username or Node version hardcoded. launchd itself does NOT expand ~/$HOME in its
+       path keys, which is why this /bin/sh -lc wrapper exists. -->
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/sh</string>
+    <string>-lc</string>
+    <string>cd "$HOME/claude-code-anywhere/server" &amp;&amp; exec node server.js</string>
+  </array>
+
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+
+  <!-- absolute paths are required by launchd; /tmp avoids embedding a username -->
+  <key>StandardOutPath</key>
+  <string>/tmp/cca-server.log</string>
+  <key>StandardErrorPath</key>
+  <string>/tmp/cca-server.err.log</string>
+</dict>
+</plist>

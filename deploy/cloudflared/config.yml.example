@@ -1,0 +1,19 @@
+# Copy to ~/.cloudflared/config.yml and fill in <TUNNEL_ID>.
+# claude-code-anywhere uses the WARP private-network path (no public hostname / no domain).
+
+tunnel: <TUNNEL_ID>
+credentials-file: /Users/<you>/.cloudflared/<TUNNEL_ID>.json
+
+# Route private IPs to WARP clients. Add the bridge's IP with:
+#   cloudflared tunnel route ip add 100.80.0.1/32 cca
+warp-routing:
+  enabled: true
+
+# No `ingress` block is needed for the private-network path.
+#
+# If you ever switch to the public-hostname path instead (requires a domain on Cloudflare
+# and lets Cloudflare TLS-terminate — NOT recommended here), it would look like:
+# ingress:
+#   - hostname: cca.example.com
+#     service: http://127.0.0.1:7771
+#   - service: http_status:404

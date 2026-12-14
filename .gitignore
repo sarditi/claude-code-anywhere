@@ -1,0 +1,20 @@
+# deps & builds
+node_modules/
+dist/
+*.tsbuildinfo
+
+# env & secrets
+.env
+.env.*
+!.env.example
+
+# cloudflared credentials (never commit)
+deploy/cloudflared/*.json
+deploy/cloudflared/cert.pem
+*.pem
+
+# logs
+*.log
+
+# os
+.DS_Store

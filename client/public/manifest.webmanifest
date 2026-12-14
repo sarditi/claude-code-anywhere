@@ -1,0 +1,10 @@
+{
+  "name": "Claude Code Anywhere",
+  "short_name": "CCA",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0e14",
+  "theme_color": "#0b0e14",
+  "start_url": "/",
+  "icons": []
+}
